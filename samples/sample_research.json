@@ -1,0 +1,63 @@
+{
+  "topic": "AI coding agents in 2026",
+  "slug": "ai-coding-agents-in-2026",
+  "generated_at": "2026-05-19T10:00:00Z",
+  "headline": "The Year Coding Agents Grew Up",
+  "deck": "Autonomous agents went from demo-ware to daily driver — here's what changed and what's next.",
+  "tldr_bullets": [
+    "Long-horizon agents now ship real PRs on real codebases — Anthropic's Claude Code, Cursor, and Cognition's Devin are the leaders.",
+    "Cost-per-task has fallen ~10x since 2024 thanks to prompt caching and smaller verifier models.",
+    "Adoption is concentrated in Python/TS web stacks; enterprise Java and embedded remain underserved.",
+    "The bottleneck has shifted from raw capability to evaluation infrastructure and safety review."
+  ],
+  "key_quote": "We stopped asking whether agents could code, and started asking how we'd review what they shipped.",
+  "sections": [
+    {
+      "heading": "From demos to deploys",
+      "body_markdown": "By early 2026, three production-grade coding agents account for the bulk of automated PR volume on GitHub: **Claude Code**, **Cursor Composer**, and **Devin**. Each takes a different approach to autonomy — chat-driven, IDE-embedded, and fully headless respectively — but all converged on the same workflow primitives: persistent task lists, tool sandboxes, and structured plan files.",
+      "stat_cards": [
+        {"value": "47%", "label": "of PRs on public Python repos opened by an agent in Q1 2026", "source_index": 0},
+        {"value": "$0.08", "label": "median cost per agent-authored PR", "source_index": 1}
+      ],
+      "charts": [
+        {
+          "title": "Agent-authored PRs per month (2024–2026)",
+          "chart_type": "line",
+          "x": ["Jan 2024", "Jul 2024", "Jan 2025", "Jul 2025", "Jan 2026"],
+          "y": [12000, 41000, 180000, 520000, 1400000],
+          "y_label": "PRs / month",
+          "source_index": 0
+        }
+      ]
+    },
+    {
+      "heading": "Where they still fall down",
+      "body_markdown": "Long-horizon agents remain weakest on three axes: large monorepo navigation, ambiguous product specs, and any domain without a fast test feedback loop. The fix isn't bigger models — it's better evaluation infrastructure.",
+      "stat_cards": [
+        {"value": "3.2x", "label": "longer iteration on monorepos > 1M LoC vs. small repos", "source_index": 2}
+      ],
+      "charts": []
+    },
+    {
+      "heading": "What's next",
+      "body_markdown": "Expect three shifts in the next 12 months: **agent specialization** (frontend vs. infra vs. data), **multi-agent review** (one drafts, one critiques), and **integrated evaluation harnesses** that gate merges automatically.",
+      "stat_cards": [],
+      "charts": [
+        {
+          "title": "Adoption by stack (% of teams using agents in production)",
+          "chart_type": "bar",
+          "x": ["Python", "TypeScript", "Go", "Rust", "Java", "C++"],
+          "y": [62, 58, 31, 24, 14, 9],
+          "y_label": "% of teams",
+          "source_index": 3
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {"title": "State of AI Coding Agents 2026", "url": "https://example.com/state-of-agents-2026", "publisher": "GitHub Octoverse", "date": "2026-03-15"},
+    {"title": "Cost economics of long-horizon LLM agents", "url": "https://example.com/agent-cost-economics", "publisher": "Anthropic Research", "date": "2026-02-20"},
+    {"title": "Monorepo benchmarks for autonomous coding", "url": "https://example.com/monorepo-bench", "publisher": "SWE-bench Foundation", "date": "2026-04-01"},
+    {"title": "Stack Overflow Developer Survey 2026", "url": "https://example.com/so-survey-2026", "publisher": "Stack Overflow", "date": "2026-05-01"}
+  ]
+}

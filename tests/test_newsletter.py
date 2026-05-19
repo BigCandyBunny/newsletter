@@ -128,3 +128,53 @@ def test_cli_effort_default_is_none(monkeypatch: pytest.MonkeyPatch, tmp_path: P
     assert captured["effort"] is None, (
         f"default --effort should be None (omit output_config), got {captured['effort']!r}"
     )
+
+
+def test_cli_pdf_flag_calls_render_pdf(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
+    """--pdf should invoke render_pdf() on the produced output dir."""
+    import newsletter
+    import render
+
+    captured: dict = {}
+
+    def fake_render_pdf(out_dir):
+        captured["out_dir"] = out_dir
+        pdf = out_dir / "newsletter.pdf"
+        pdf.write_bytes(b"%PDF-fake")  # plausible stand-in
+        return pdf
+
+    monkeypatch.setattr(render, "render_pdf", fake_render_pdf)
+    monkeypatch.setattr(newsletter, "render_pdf", fake_render_pdf)
+
+    rc = newsletter.main([
+        "ignored",
+        "--re-render", "samples/sample_research.json",
+        "--output-dir", str(tmp_path / "out"),
+        "--pdf",
+    ])
+    assert rc == 0
+    assert "out_dir" in captured, "render_pdf was not called with --pdf flag"
+    assert (captured["out_dir"] / "newsletter.pdf").exists()
+
+
+def test_cli_no_pdf_by_default(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
+    """Without --pdf, render_pdf must not be called."""
+    import newsletter
+    import render
+
+    called = {"n": 0}
+
+    def boom(out_dir):
+        called["n"] += 1
+        raise AssertionError("render_pdf should not be called without --pdf flag")
+
+    monkeypatch.setattr(render, "render_pdf", boom)
+    monkeypatch.setattr(newsletter, "render_pdf", boom, raising=False)
+
+    rc = newsletter.main([
+        "ignored",
+        "--re-render", "samples/sample_research.json",
+        "--output-dir", str(tmp_path / "out"),
+    ])
+    assert rc == 0
+    assert called["n"] == 0

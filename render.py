@@ -1,5 +1,6 @@
 import re
 import shutil
+import subprocess
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
@@ -8,6 +9,13 @@ from markupsafe import Markup
 from premailer import transform as premailer_transform
 
 from schema import ResearchBundle
+
+CHROMIUM_CANDIDATES = (
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser",
+    "/Applications/Chromium.app/Contents/MacOS/Chromium",
+    "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+)
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 TEMPLATES_DIR = PROJECT_ROOT / "templates"
@@ -63,3 +71,42 @@ def render_email(bundle: ResearchBundle, out_dir: Path) -> Path:
     out_path = out_dir / "email.html"
     out_path.write_text(inlined, encoding="utf-8")
     return out_path
+
+
+def find_chromium() -> str | None:
+    """Return the absolute path to an installed Chromium-family browser, or None."""
+    for candidate in CHROMIUM_CANDIDATES:
+        if Path(candidate).is_file():
+            return candidate
+    return None
+
+
+def _chromium_pdf_command(chrome: str, html_path: Path, pdf_path: Path) -> list[str]:
+    """Build the headless-chrome argv that renders standalone.html → newsletter.pdf."""
+    return [
+        chrome,
+        "--headless",
+        "--disable-gpu",
+        "--no-pdf-header-footer",
+        "--virtual-time-budget=10000",  # wait up to 10s for fonts + external resources
+        "--run-all-compositor-stages-before-draw",
+        f"--print-to-pdf={pdf_path}",
+        f"file://{html_path}",
+    ]
+
+
+def render_pdf(out_dir: Path) -> Path:
+    """Render standalone.html in out_dir to newsletter.pdf via headless Chrome (A4 via @page CSS)."""
+    out_dir = Path(out_dir)
+    html_path = (out_dir / "standalone.html").resolve()
+    if not html_path.exists():
+        raise FileNotFoundError(f"standalone.html missing in {out_dir} — render it first")
+    chrome = find_chromium()
+    if chrome is None:
+        raise RuntimeError(
+            "No Chromium-family browser found (looked for Chrome, Brave, Chromium, Edge in /Applications). "
+            "Install Chrome, or open standalone.html in any browser and use File → Print → Save as PDF."
+        )
+    pdf_path = out_dir / "newsletter.pdf"
+    subprocess.run(_chromium_pdf_command(chrome, html_path, pdf_path), check=True, capture_output=True)
+    return pdf_path

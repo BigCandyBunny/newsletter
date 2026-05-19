@@ -1,3 +1,154 @@
+@page {
+  size: A4;
+  margin: 20mm 18mm 22mm 18mm;
+
+  @bottom-right {
+    content: counter(page) " / " counter(pages);
+    font-family: -apple-system, "Helvetica Neue", Arial, sans-serif;
+    font-size: 9pt;
+    color: #888;
+    margin-right: 2mm;
+    margin-bottom: 4mm;
+  }
+}
+
+@media print {
+  /* Print is a top-to-bottom document at full column width — not a re-skinned screen layout.
+     Everything below resets the screen's card / grid / flex chrome and lets text blocks
+     flow naturally, with page breaks landing wherever they fall. */
+
+  body {
+    display: block;
+    padding: 0;
+    margin: 0;
+    background: #ffffff;
+    color: #000000;
+    font-size: 11pt;
+    line-height: 1.5;
+  }
+  body > * { max-width: none !important; width: auto !important; }
+
+  /* Strip all card chrome and screen padding. Text blocks become plain block elements. */
+  header.hero, section, aside, figure {
+    background: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 0 10pt !important;
+  }
+
+  /* No background-clip:text fallback to a printable solid color. */
+  .hero h1, .stat-value {
+    background: none !important;
+    -webkit-text-fill-color: currentColor !important;
+    color: #1a1a4d !important;
+  }
+
+  /* Hero block. */
+  .eyebrow { font-size: 9pt; letter-spacing: 0.08em; color: #555 !important; margin-bottom: 6pt; }
+  .hero h1 { font-size: 22pt; line-height: 1.15; margin: 0 0 8pt; }
+  .deck { font-size: 12pt; line-height: 1.45; color: #333 !important; margin: 0 0 12pt; }
+
+  /* Headings — section headings travel with their content. */
+  h2 {
+    font-size: 14pt;
+    line-height: 1.25;
+    margin: 16pt 0 6pt;
+    color: #000 !important;
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+  /* Normalize TL;DR and Sources headings (they use a different style on screen). */
+  .tldr h2, .sources h2 {
+    font-size: 14pt !important;
+    text-transform: none !important;
+    letter-spacing: normal !important;
+    color: #000 !important;
+  }
+
+  /* Sections flow freely across pages. */
+  section.section { break-inside: auto; page-break-inside: auto; }
+
+  /* Prose blocks — full width, kill widow/orphan lines. */
+  .prose, .prose p {
+    max-width: none !important;
+    margin: 0 0 0.55em;
+    orphans: 3;
+    widows: 3;
+  }
+
+  /* TL;DR — plain bulleted list. */
+  .tldr ul { margin: 0; padding-left: 18pt; }
+  .tldr li { margin: 3pt 0; }
+
+  /* Pull-quote — italic indented block. */
+  .pull-quote blockquote {
+    margin: 10pt 0;
+    font-style: italic;
+    font-size: 12pt;
+    border-left: 2pt solid #888;
+    padding-left: 10pt;
+  }
+
+  /* Stat cards → single-column list of inline "value — label" lines. */
+  .stat-grid { display: block !important; margin: 6pt 0; }
+  .stat-card {
+    display: block !important;
+    margin: 0 !important;
+    padding: 3pt 0 !important;
+    transform: none !important;
+  }
+  .stat-card + .stat-card { border-top: 0.4pt solid #ccc !important; padding-top: 4pt !important; }
+  .stat-value {
+    display: inline !important;
+    font-size: 12pt !important;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-right: 8pt;
+  }
+  .stat-value::after { content: " — "; color: #555; font-weight: normal; }
+  .stat-label {
+    display: inline !important;
+    font-size: 11pt !important;
+    color: #000 !important;
+    line-height: 1.4;
+    max-width: none !important;
+  }
+
+  /* Charts — full column width, capped height, kept with caption. */
+  figure.chart {
+    margin: 10pt 0 !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  figure.chart img { width: 100% !important; max-height: 90mm; object-fit: contain; display: block; }
+  figure.chart figcaption {
+    font-size: 9pt;
+    color: #555 !important;
+    margin-top: 3pt;
+    text-align: left;
+  }
+
+  /* Citation pills → plain superscript numbers. */
+  .cite a {
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    color: #1a1a4d !important;
+    font-weight: normal !important;
+    font-size: 0.7em;
+  }
+
+  /* Sources — compact numbered list, full URL kept since the PDF can't be clicked everywhere. */
+  .sources { margin-top: 16pt !important; padding-top: 6pt !important; border-top: 0.4pt solid #aaa !important; }
+  .sources ol { padding-left: 18pt; margin: 0; }
+  .sources li { font-size: 9pt; line-height: 1.4; margin: 3pt 0; color: #333; }
+  .sources a { color: #000 !important; }
+
+  a { color: #1a1a4d !important; text-decoration: none; }
+}
+
 :root {
   --bg: #fafafa;
   --surface: #ffffff;
@@ -50,12 +201,13 @@ html, body {
 }
 
 body {
-  display: flex;
-  justify-content: center;
+  display: block;
   padding: 48px 20px 96px;
 }
 
-body > * { width: 100%; max-width: var(--maxw); }
+/* Center each direct child with auto margins — equivalent to the old flex-center on screen,
+   but pure block flow so Chrome's --print-to-pdf doesn't lay them out horizontally. */
+body > * { width: 100%; max-width: var(--maxw); margin-left: auto; margin-right: auto; }
 
 .hero { margin-bottom: 40px; }
 

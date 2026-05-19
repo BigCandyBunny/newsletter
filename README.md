@@ -21,10 +21,12 @@ Get an API key at https://console.anthropic.com. Requires Python 3.11+ (tested o
 ## Your first run
 
 ```bash
-uv run uv run python newsletter.py "Norway's residential heat pump adoption" --open
+uv run python newsletter.py "Norway's residential heat pump adoption" --open
 ```
 
-Takes 1-3 minutes. When done, the standalone HTML opens in your default browser.
+Takes 1-3 minutes. While research runs you'll see a spinner with an elapsed-second counter (e.g. `⠹ Researching 'Norway's residential heat pump adoption' (model=sonnet, depth=medium) (47s)`) so you know it's actually working. When done, the standalone HTML opens in your default browser.
+
+Every run also prints a clickable `file://` URL on the last line — **Cmd+click** it in Terminal.app, iTerm2, or VS Code's integrated terminal to open the standalone HTML in your default browser. Use `--open` to skip the click and auto-open instead.
 
 Output lands in `outputs/<topic-slug>-<YYYY-MM-DD>/`:
 
@@ -75,6 +77,14 @@ uv run python newsletter.py "topic" --depth deep      # ~15 searches, most thoro
 uv run python newsletter.py "topic" --skip-email
 ```
 
+### Also produce an A4 PDF
+
+```bash
+uv run python newsletter.py "topic" --pdf
+```
+
+Adds `newsletter.pdf` next to `standalone.html` in the issue folder. PDF is rendered via headless Chrome (Brave / Chromium / Edge also work), so it matches the standalone HTML faithfully — same fonts, colors, charts, and citation pills. A4 page size is set via the `@page` CSS rule in `theme.css`. If no Chromium-family browser is installed, the run fails with a clear error suggesting File → Print → Save as PDF as a manual fallback. Also works with `--re-render` if you want to add a PDF to an existing issue without re-researching.
+
 ## All flags
 
 | Flag | Values | Default | Effect |
@@ -86,6 +96,7 @@ uv run python newsletter.py "topic" --skip-email
 | `--effort` | `low` / `medium` / `high` / `max` | not set | Thinking depth (omit to use model default) |
 | `--output-dir PATH` | path | `./outputs` | Where issue folders are written |
 | `--skip-email` | flag | off | Only produce `standalone.html` |
+| `--pdf` | flag | off | Also render `newsletter.pdf` (A4) via headless Chrome |
 | `--open` | flag | off | Open `standalone.html` in default browser when done |
 
 ## Rough cost per issue

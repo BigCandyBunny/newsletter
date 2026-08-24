@@ -1,6 +1,7 @@
 @~/.claude/house/python.md        uv-only, ruff/pyright/pytest, style, the silent-success bug class
 @~/.claude/house/git.md           commit format, never mention AI, README sync
 @~/.claude/house/verification.md  evidence before assertions
+@~/.claude/house/ci.md            one gate command, invoked by CI and the pre-push hook
 
 # newsletter
 
@@ -31,7 +32,7 @@ outputs/            # generated issues (gitignored)
 
 ```bash
 uv sync                                       # install
-uv run --frozen pytest                        # 35 tests
+make check                                    # THE gate: 39 tests
 uv run --frozen python newsletter.py "..."    # run the CLI
 ```
 

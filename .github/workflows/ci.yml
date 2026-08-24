@@ -1,0 +1,41 @@
+# CI — newsletter.
+#
+# The gate is `make check`, and the `guard.py ci` pre-push hook runs the same
+# command via [ci] gate in .claude/guard.toml. One list, two callers. A step
+# here that no make target reproduces has forked the gate; fix the target.
+name: CI
+
+on:
+  # No branch filter on pull_request: several repos in this estate still
+  # default to `master`, and a `[main]` filter would silently run nothing
+  # on those. This repo defaults to `main`, but the push trigger below still
+  # names both for consistency with the rest of the estate.
+  pull_request:
+  push:
+    branches: [main, master]
+
+jobs:
+  gate:
+    name: Gate
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          # requires-python = ">=3.11" in pyproject.toml. Pinned, not "the
+          # newest that satisfies the constraint" — that is how aios
+          # resolved against 3.14.7, for which lxml ships no wheel.
+          python-version: "3.11"
+
+      # Dev deps (pytest) live in [project.optional-dependencies] dev, not
+      # [dependency-groups] — `uv sync` ignores optional-dependencies unless
+      # told to install them, so `--extra dev` is required here.
+      - name: Install dependencies
+        run: uv sync --frozen --extra dev
+
+      # The gate. One command, the same one the pre-push hook runs.
+      - name: Gate
+        run: make check

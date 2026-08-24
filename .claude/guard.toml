@@ -1,0 +1,5 @@
+# Pre-push guard. See ~/.claude/house/ci.md.
+#
+# The gate below is the SAME command .github/workflows/ci.yml runs.
+[ci]
+gate = "make check"

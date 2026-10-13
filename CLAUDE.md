@@ -2,6 +2,8 @@
 @~/.claude/house/git.md           commit format, never mention AI, README sync
 @~/.claude/house/verification.md  evidence before assertions
 @~/.claude/house/ci.md            one gate command, invoked by CI and the pre-push hook
+@~/.claude/house/sdd.md           sprint specs
+@~/.claude/house/enforcement.md   the hooks behind .claude/guard.toml
 
 # newsletter
 

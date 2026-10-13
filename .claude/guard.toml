@@ -3,3 +3,25 @@
 # The gate below is the SAME command .github/workflows/ci.yml runs.
 [ci]
 gate = "make check"
+
+# The rest of the declaration, added 2026-10-13. Since that day guard.py refuses
+# a guard.toml that leaves a section out: a missing section switched its hook
+# off silently, and this file had been [ci]-only. See ~/.claude/house/enforcement.md.
+
+[tdd]
+# A flat repo: the modules sit at the root and their tests in tests/, so "." guards every .py.
+source = ["."]
+
+[spec]
+# A behaviour-changing commit needs a sprint that is `Status: active` and whose
+# Decisions & learnings log was updated this session. No sprint exists yet:
+# create one with /sprint new and promote it before the first source edit.
+dir = "specs"
+# What changes NO behaviour, never a list of what counts as code.
+exempt = ["*.md", "specs/*", "tests/*", "test_*.py", "*_test.py", ".claude/*", ".gitignore"]
+
+[review]
+# `git push` carrying any of these needs a FINISHED adversary review this
+# session. Named, not globbed: `*.py` would match tests/ too. A new module must be added here.
+paths = ["newsletter.py", "research.py", "render.py", "charts.py", "schema.py"]
+agents = ["adversary"]
